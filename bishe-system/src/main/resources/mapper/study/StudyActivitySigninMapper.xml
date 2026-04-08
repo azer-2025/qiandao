@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.study.mapper.StudyActivitySigninMapper">
+
+    <resultMap type="StudyActivitySignin" id="StudyActivitySigninResult">
+        <result property="signinId" column="signin_id" />
+        <result property="activityId" column="activity_id" />
+        <result property="userId" column="user_id" />
+        <result property="userName" column="user_name" />
+        <result property="activityTitle" column="activity_title" />
+        <result property="signinTime" column="signin_time" />
+        <result property="signLatitude" column="sign_latitude" />
+        <result property="signLongitude" column="sign_longitude" />
+        <result property="status" column="status" />
+        <result property="pointValue" column="point_value" />
+        <result property="adjustFlag" column="adjust_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectStudyActivitySigninVo">
+        select s.signin_id, s.activity_id, s.user_id, u.user_name, a.title as activity_title,
+               s.signin_time, s.sign_latitude, s.sign_longitude, s.status, s.point_value,
+               s.adjust_flag, s.create_by, s.create_time, s.update_by, s.update_time, s.remark
+        from study_activity_signin s
+        left join sys_user u on u.user_id = s.user_id
+        left join study_activity a on a.activity_id = s.activity_id
+    </sql>
+
+    <select id="selectStudyActivitySigninById" parameterType="Long" resultMap="StudyActivitySigninResult">
+        <include refid="selectStudyActivitySigninVo" />
+        where s.signin_id = #{signinId}
+    </select>
+
+    <select id="selectStudyActivitySigninByActivityAndUser" resultMap="StudyActivitySigninResult">
+        <include refid="selectStudyActivitySigninVo" />
+        where s.activity_id = #{activityId} and s.user_id = #{userId}
+    </select>
+
+    <select id="selectStudyActivitySigninList" parameterType="StudyActivitySignin" resultMap="StudyActivitySigninResult">
+        <include refid="selectStudyActivitySigninVo" />
+        <where>
+            <if test="activityId != null">and s.activity_id = #{activityId}</if>
+            <if test="userId != null">and s.user_id = #{userId}</if>
+            <if test="status != null and status != ''">and s.status = #{status}</if>
+        </where>
+        order by s.signin_time desc, s.signin_id desc
+    </select>
+
+    <insert id="insertStudyActivitySignin" parameterType="StudyActivitySignin">
+        insert into study_activity_signin(
+            <if test="activityId != null">activity_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="signinTime != null">signin_time,</if>
+            <if test="signLatitude != null">sign_latitude,</if>
+            <if test="signLongitude != null">sign_longitude,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="pointValue != null">point_value,</if>
+            <if test="adjustFlag != null and adjustFlag != ''">adjust_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        ) values (
+            <if test="activityId != null">#{activityId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="signinTime != null">#{signinTime},</if>
+            <if test="signLatitude != null">#{signLatitude},</if>
+            <if test="signLongitude != null">#{signLongitude},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="pointValue != null">#{pointValue},</if>
+            <if test="adjustFlag != null and adjustFlag != ''">#{adjustFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateStudyActivitySignin" parameterType="StudyActivitySignin">
+        update study_activity_signin
+        <set>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="pointValue != null">point_value = #{pointValue},</if>
+            <if test="adjustFlag != null and adjustFlag != ''">adjust_flag = #{adjustFlag},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where signin_id = #{signinId}
+    </update>
+
+    <delete id="deleteStudyActivitySigninById" parameterType="Long">
+        delete from study_activity_signin where signin_id = #{signinId}
+    </delete>
+
+    <delete id="deleteStudyActivitySigninByIds" parameterType="Long">
+        delete from study_activity_signin where signin_id in
+        <foreach item="signinId" collection="array" open="(" separator="," close=")">
+            #{signinId}
+        </foreach>
+    </delete>
+
+    <select id="selectLeaderboard" resultType="com.bishe.study.domain.vo.StudyLeaderboardVo">
+        select u.user_id as userId, u.user_name as userName, u.nick_name as nickName, u.avatar as avatar,
+               ifnull(sum(s.point_value), 0) as totalPoints,
+               count(s.signin_id) as signCount
+        from sys_user u
+        left join study_activity_signin s
+            on s.user_id = u.user_id and s.status in ('0','1')
+        group by u.user_id, u.user_name, u.nick_name, u.avatar
+        order by totalPoints desc, signCount desc, u.user_id asc
+        <if test="limit != null">limit #{limit}</if>
+    </select>
+
+    <select id="sumPointsByUser" resultType="java.math.BigDecimal">
+        select ifnull(sum(point_value), 0) from study_activity_signin
+        where user_id = #{userId} and status in ('0','1')
+    </select>
+
+    <select id="sumTotalPoints" resultType="java.math.BigDecimal">
+        select ifnull(sum(point_value), 0) from study_activity_signin
+        where status in ('0','1')
+    </select>
+
+    <select id="countSigninByUser" resultType="Long">
+        select count(1) from study_activity_signin
+        where user_id = #{userId} and status in ('0','1')
+    </select>
+
+    <select id="countWarningByUser" resultType="Long">
+        select count(1) from study_activity_signin
+        where user_id = #{userId} and status in ('1','2')
+    </select>
+
+    <select id="selectWarningListByUser" resultMap="StudyActivitySigninResult">
+        <include refid="selectStudyActivitySigninVo" />
+        where s.user_id = #{userId} and s.status in ('1','2')
+        order by s.signin_time desc
+    </select>
+
+    <select id="selectSigninTrend" resultType="java.util.Map">
+        select date_format(signin_time, '%m-%d') as day, count(signin_id) as count
+        from study_activity_signin
+        where signin_time >= date_sub(curdate(), interval 7 day)
+        group by day
+        order by day asc
+    </select>
+
+</mapper>

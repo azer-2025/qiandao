@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.organizer.mapper.OrganizerChatMessageMapper">
+
+    <resultMap type="OrganizerChatMessage" id="OrganizerChatMessageResult">
+        <result property="messageId" column="message_id" />
+        <result property="orderId" column="order_id" />
+        <result property="userId" column="user_id" />
+        <result property="workerId" column="worker_id" />
+        <result property="senderType" column="sender_type" />
+        <result property="content" column="content" />
+        <result property="sendTime" column="send_time" />
+        <result property="readFlag" column="read_flag" />
+    </resultMap>
+
+    <sql id="selectOrganizerChatMessageVo">
+        select message_id, order_id, user_id, worker_id, sender_type, content, send_time, read_flag
+        from organizer_chat_message
+    </sql>
+
+    <select id="selectOrganizerChatMessageById" parameterType="Long" resultMap="OrganizerChatMessageResult">
+        <include refid="selectOrganizerChatMessageVo" />
+        where message_id = #{messageId}
+    </select>
+
+    <select id="selectOrganizerChatMessageList" parameterType="OrganizerChatMessage" resultMap="OrganizerChatMessageResult">
+        <include refid="selectOrganizerChatMessageVo" />
+        <where>
+            <if test="orderId != null">and order_id = #{orderId}</if>
+            <if test="userId != null">and user_id = #{userId}</if>
+            <if test="workerId != null">and worker_id = #{workerId}</if>
+            <if test="senderType != null and senderType != ''">and sender_type = #{senderType}</if>
+        </where>
+        order by send_time asc
+    </select>
+
+    <insert id="insertOrganizerChatMessage" parameterType="OrganizerChatMessage">
+        insert into organizer_chat_message (
+            order_id, user_id, worker_id, sender_type, content, send_time, read_flag
+        ) values (
+            #{orderId}, #{userId}, #{workerId}, #{senderType}, #{content}, #{sendTime}, #{readFlag}
+        )
+    </insert>
+
+    <delete id="deleteOrganizerChatMessageById" parameterType="Long">
+        delete from organizer_chat_message where message_id = #{messageId}
+    </delete>
+
+</mapper>

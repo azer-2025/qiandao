@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.organizer.mapper.OrganizerPriceRuleMapper">
+
+    <resultMap type="OrganizerPriceRule" id="OrganizerPriceRuleResult">
+        <result property="ruleId" column="rule_id" />
+        <result property="serviceId" column="service_id" />
+        <result property="serviceName" column="service_name" />
+        <result property="ruleName" column="rule_name" />
+        <result property="unit" column="unit" />
+        <result property="price" column="price" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectOrganizerPriceRuleVo">
+        select r.rule_id, r.service_id, s.service_name, r.rule_name, r.unit, r.price, r.status,
+               r.create_by, r.create_time, r.update_by, r.update_time, r.remark
+        from organizer_price_rule r
+        left join organizer_service_item s on s.service_id = r.service_id
+    </sql>
+
+    <select id="selectOrganizerPriceRuleById" parameterType="Long" resultMap="OrganizerPriceRuleResult">
+        <include refid="selectOrganizerPriceRuleVo" />
+        where r.rule_id = #{ruleId}
+    </select>
+
+    <select id="selectOrganizerPriceRuleList" parameterType="OrganizerPriceRule" resultMap="OrganizerPriceRuleResult">
+        <include refid="selectOrganizerPriceRuleVo" />
+        <where>
+            <if test="serviceId != null">and r.service_id = #{serviceId}</if>
+            <if test="ruleName != null and ruleName != ''">and r.rule_name like concat('%', #{ruleName}, '%')</if>
+            <if test="status != null and status != ''">and r.status = #{status}</if>
+        </where>
+        order by r.create_time desc
+    </select>
+
+    <insert id="insertOrganizerPriceRule" parameterType="OrganizerPriceRule">
+        insert into organizer_price_rule (
+            service_id, rule_name, unit, price, status, create_by, create_time, remark
+        ) values (
+            #{serviceId}, #{ruleName}, #{unit}, #{price}, #{status}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateOrganizerPriceRule" parameterType="OrganizerPriceRule">
+        update organizer_price_rule
+        <set>
+            <if test="serviceId != null">service_id = #{serviceId},</if>
+            <if test="ruleName != null and ruleName != ''">rule_name = #{ruleName},</if>
+            <if test="unit != null and unit != ''">unit = #{unit},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where rule_id = #{ruleId}
+    </update>
+
+    <delete id="deleteOrganizerPriceRuleById" parameterType="Long">
+        delete from organizer_price_rule where rule_id = #{ruleId}
+    </delete>
+
+    <delete id="deleteOrganizerPriceRuleByIds" parameterType="Long">
+        delete from organizer_price_rule where rule_id in
+        <foreach item="ruleId" collection="array" open="(" separator="," close=")">
+            #{ruleId}
+        </foreach>
+    </delete>
+
+</mapper>

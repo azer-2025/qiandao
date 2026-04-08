@@ -1,0 +1,158 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.organizer.mapper.OrganizerWorkerMapper">
+
+    <resultMap type="OrganizerWorker" id="OrganizerWorkerResult">
+        <result property="workerId" column="worker_id" />
+        <result property="userId" column="user_id" />
+        <result property="userName" column="user_name" />
+        <result property="realName" column="real_name" />
+        <result property="phone" column="phone" />
+        <result property="sex" column="sex" />
+        <result property="idNumber" column="id_number" />
+        <result property="avatar" column="avatar" />
+        <result property="skillDesc" column="skill_desc" />
+        <result property="serviceTags" column="service_tags" />
+        <result property="serviceArea" column="service_area" />
+        <result property="serviceTime" column="service_time" />
+        <result property="certificateUrls" column="certificate_urls" />
+        <result property="healthCertUrl" column="health_cert_url" />
+        <result property="status" column="status" />
+        <result property="rating" column="rating" />
+        <result property="orderCount" column="order_count" />
+        <result property="completedCount" column="completed_count" />
+        <result property="cancelCount" column="cancel_count" />
+        <result property="totalIncome" column="total_income" />
+        <result property="balance" column="balance" />
+        <result property="auditBy" column="audit_by" />
+        <result property="auditTime" column="audit_time" />
+        <result property="auditRemark" column="audit_remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectOrganizerWorkerVo">
+        select w.worker_id, w.user_id, u.user_name, w.real_name, w.phone, w.sex, w.id_number, w.avatar,
+               w.skill_desc, w.service_tags, w.service_area, w.service_time, w.certificate_urls, w.health_cert_url,
+               w.status, w.rating, w.order_count, w.completed_count, w.cancel_count, w.total_income, w.balance,
+               w.audit_by, w.audit_time, w.audit_remark, w.create_by, w.create_time, w.update_by, w.update_time, w.remark
+        from organizer_worker w
+        left join sys_user u on u.user_id = w.user_id
+    </sql>
+
+    <select id="selectOrganizerWorkerById" parameterType="Long" resultMap="OrganizerWorkerResult">
+        <include refid="selectOrganizerWorkerVo" />
+        where w.worker_id = #{workerId}
+    </select>
+
+    <select id="selectOrganizerWorkerByUserId" parameterType="Long" resultMap="OrganizerWorkerResult">
+        <include refid="selectOrganizerWorkerVo" />
+        where w.user_id = #{userId}
+    </select>
+
+    <select id="selectOrganizerWorkerList" parameterType="OrganizerWorker" resultMap="OrganizerWorkerResult">
+        <include refid="selectOrganizerWorkerVo" />
+        <where>
+            <if test="userName != null and userName != ''">and u.user_name like concat('%', #{userName}, '%')</if>
+            <if test="realName != null and realName != ''">and w.real_name like concat('%', #{realName}, '%')</if>
+            <if test="phone != null and phone != ''">and w.phone like concat('%', #{phone}, '%')</if>
+            <if test="status != null and status != ''">and w.status = #{status}</if>
+        </where>
+        order by w.create_time desc
+    </select>
+
+    <select id="selectOrganizerWorkerListForApp" parameterType="OrganizerWorker" resultMap="OrganizerWorkerResult">
+        <include refid="selectOrganizerWorkerVo" />
+        <where>
+            <choose>
+                <when test="status != null and status != ''">
+                    and w.status = #{status}
+                </when>
+                <otherwise>
+                    and w.status = '1'
+                </otherwise>
+            </choose>
+            <if test="serviceTags != null and serviceTags != ''">and w.service_tags like concat('%', #{serviceTags}, '%')</if>
+            <if test="serviceArea != null and serviceArea != ''">and w.service_area like concat('%', #{serviceArea}, '%')</if>
+        </where>
+        order by w.rating desc, w.order_count desc
+    </select>
+
+    <insert id="insertOrganizerWorker" parameterType="OrganizerWorker">
+        insert into organizer_worker (
+            user_id, real_name, phone, sex, id_number, avatar, skill_desc, service_tags, service_area, service_time,
+            certificate_urls, health_cert_url, status, rating, order_count, completed_count, cancel_count,
+            total_income, balance, audit_by, audit_time, audit_remark, create_by, create_time, remark
+        ) values (
+            #{userId}, #{realName}, #{phone}, #{sex}, #{idNumber}, #{avatar}, #{skillDesc}, #{serviceTags}, #{serviceArea}, #{serviceTime},
+            #{certificateUrls}, #{healthCertUrl}, #{status}, #{rating}, #{orderCount}, #{completedCount}, #{cancelCount},
+            #{totalIncome}, #{balance}, #{auditBy}, #{auditTime}, #{auditRemark}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateOrganizerWorker" parameterType="OrganizerWorker">
+        update organizer_worker
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="idNumber != null">id_number = #{idNumber},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="skillDesc != null">skill_desc = #{skillDesc},</if>
+            <if test="serviceTags != null">service_tags = #{serviceTags},</if>
+            <if test="serviceArea != null">service_area = #{serviceArea},</if>
+            <if test="serviceTime != null">service_time = #{serviceTime},</if>
+            <if test="certificateUrls != null">certificate_urls = #{certificateUrls},</if>
+            <if test="healthCertUrl != null">health_cert_url = #{healthCertUrl},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="orderCount != null">order_count = #{orderCount},</if>
+            <if test="completedCount != null">completed_count = #{completedCount},</if>
+            <if test="cancelCount != null">cancel_count = #{cancelCount},</if>
+            <if test="totalIncome != null">total_income = #{totalIncome},</if>
+            <if test="balance != null">balance = #{balance},</if>
+            <if test="auditBy != null">audit_by = #{auditBy},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where worker_id = #{workerId}
+    </update>
+
+    <update id="updateOrganizerWorkerStatus" parameterType="OrganizerWorker">
+        update organizer_worker
+        set status = #{status},
+            audit_by = #{auditBy},
+            audit_time = #{auditTime},
+            audit_remark = #{auditRemark}
+        where worker_id = #{workerId}
+    </update>
+
+    <update id="updateOrganizerWorkerIncome" parameterType="OrganizerWorker">
+        update organizer_worker
+        set total_income = #{totalIncome},
+            balance = #{balance},
+            order_count = #{orderCount},
+            completed_count = #{completedCount}
+        where worker_id = #{workerId}
+    </update>
+
+    <delete id="deleteOrganizerWorkerById" parameterType="Long">
+        delete from organizer_worker where worker_id = #{workerId}
+    </delete>
+
+    <delete id="deleteOrganizerWorkerByIds" parameterType="Long">
+        delete from organizer_worker where worker_id in
+        <foreach item="workerId" collection="array" open="(" separator="," close=")">
+            #{workerId}
+        </foreach>
+    </delete>
+
+</mapper>

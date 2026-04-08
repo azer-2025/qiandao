@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.study.mapper.StudyActivityMapper">
+
+    <resultMap type="StudyActivity" id="StudyActivityResult">
+        <result property="activityId" column="activity_id" />
+        <result property="categoryId" column="category_id" />
+        <result property="categoryName" column="category_name" />
+        <result property="ruleId" column="rule_id" />
+        <result property="ruleName" column="rule_name" />
+        <result property="title" column="title" />
+        <result property="content" column="content" />
+        <result property="location" column="location" />
+        <result property="latitude" column="latitude" />
+        <result property="longitude" column="longitude" />
+        <result property="radius" column="radius" />
+        <result property="startTime" column="start_time" />
+        <result property="endTime" column="end_time" />
+        <result property="signStartTime" column="sign_start_time" />
+        <result property="signEndTime" column="sign_end_time" />
+        <result property="creditPoints" column="credit_points" />
+        <result property="signCode" column="sign_code" />
+        <result property="status" column="status" />
+        <result property="recommend" column="recommend" />
+        <result property="recommendTop" column="recommend_top" />
+        <result property="recommendSort" column="recommend_sort" />
+        <result property="capacity" column="capacity" />
+        <result property="signupCount" column="signup_count" />
+        <result property="auditBy" column="audit_by" />
+        <result property="auditTime" column="audit_time" />
+        <result property="auditRemark" column="audit_remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectStudyActivityVo">
+        select a.activity_id, a.category_id, c.category_name, a.rule_id, r.rule_name,
+               a.title, a.content, a.location, a.latitude, a.longitude, a.radius,
+               a.start_time, a.end_time, a.sign_start_time, a.sign_end_time,
+               a.credit_points, a.sign_code, a.status, a.recommend, a.recommend_top, a.recommend_sort,
+               a.capacity,
+               (select count(1) from study_activity_signup s where s.activity_id = a.activity_id and s.status = '0') as signup_count,
+               a.audit_by, a.audit_time, a.audit_remark, a.create_by, a.create_time,
+               a.update_by, a.update_time, a.remark
+        from study_activity a
+        left join study_activity_category c on c.category_id = a.category_id
+        left join study_point_rule r on r.rule_id = a.rule_id
+    </sql>
+
+    <select id="selectStudyActivityById" parameterType="Long" resultMap="StudyActivityResult">
+        <include refid="selectStudyActivityVo" />
+        where a.activity_id = #{activityId}
+    </select>
+
+    <select id="selectStudyActivityList" parameterType="StudyActivity" resultMap="StudyActivityResult">
+        <include refid="selectStudyActivityVo" />
+        <where>
+            <if test="categoryId != null">and a.category_id = #{categoryId}</if>
+            <if test="title != null and title != ''">and a.title like concat('%', #{title}, '%')</if>
+            <if test="ruleId != null">and a.rule_id = #{ruleId}</if>
+            <if test="status != null and status != ''">and a.status = #{status}</if>
+            <if test="recommend != null and recommend != ''">and a.recommend = #{recommend}</if>
+        </where>
+        order by a.create_time desc
+    </select>
+
+    <select id="selectStudyActivityListForApp" parameterType="StudyActivity" resultMap="StudyActivityResult">
+        <include refid="selectStudyActivityVo" />
+        <where>
+            <choose>
+                <when test="status != null and status != ''">
+                    and a.status = #{status}
+                </when>
+                <otherwise>
+                    and a.status = '1'
+                </otherwise>
+            </choose>
+            <if test="categoryId != null">and a.category_id = #{categoryId}</if>
+            <if test="title != null and title != ''">and a.title like concat('%', #{title}, '%')</if>
+            <if test="recommend != null and recommend != ''">and a.recommend = #{recommend}</if>
+        </where>
+        order by a.recommend_top desc, a.recommend_sort desc, a.start_time desc
+    </select>
+
+    <insert id="insertStudyActivity" parameterType="StudyActivity">
+        insert into study_activity(
+            activity_id,
+            <if test="categoryId != null">category_id,</if>
+            <if test="ruleId != null">rule_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null">content,</if>
+            <if test="location != null and location != ''">location,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="longitude != null">longitude,</if>
+            <if test="radius != null">radius,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="signStartTime != null">sign_start_time,</if>
+            <if test="signEndTime != null">sign_end_time,</if>
+            <if test="creditPoints != null">credit_points,</if>
+            <if test="signCode != null and signCode != ''">sign_code,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="recommend != null and recommend != ''">recommend,</if>
+            <if test="recommendTop != null and recommendTop != ''">recommend_top,</if>
+            <if test="recommendSort != null">recommend_sort,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        ) values (
+            #{activityId},
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="ruleId != null">#{ruleId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="location != null and location != ''">#{location},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="longitude != null">#{longitude},</if>
+            <if test="radius != null">#{radius},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="signStartTime != null">#{signStartTime},</if>
+            <if test="signEndTime != null">#{signEndTime},</if>
+            <if test="creditPoints != null">#{creditPoints},</if>
+            <if test="signCode != null and signCode != ''">#{signCode},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="recommend != null and recommend != ''">#{recommend},</if>
+            <if test="recommendTop != null and recommendTop != ''">#{recommendTop},</if>
+            <if test="recommendSort != null">#{recommendSort},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateStudyActivity" parameterType="StudyActivity">
+        update study_activity
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="ruleId != null">rule_id = #{ruleId},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="location != null and location != ''">location = #{location},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="radius != null">radius = #{radius},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="signStartTime != null">sign_start_time = #{signStartTime},</if>
+            <if test="signEndTime != null">sign_end_time = #{signEndTime},</if>
+            <if test="creditPoints != null">credit_points = #{creditPoints},</if>
+            <if test="signCode != null and signCode != ''">sign_code = #{signCode},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="recommend != null and recommend != ''">recommend = #{recommend},</if>
+            <if test="recommendTop != null and recommendTop != ''">recommend_top = #{recommendTop},</if>
+            <if test="recommendSort != null">recommend_sort = #{recommendSort},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where activity_id = #{activityId}
+    </update>
+
+    <update id="updateStudyActivityAudit">
+        update study_activity
+        set status = #{status},
+            audit_by = #{auditBy},
+            audit_remark = #{auditRemark},
+            audit_time = #{auditTime}
+        where activity_id = #{activityId}
+    </update>
+
+    <update id="updateStudyActivityRecommend">
+        update study_activity
+        set recommend = #{recommend}
+        where activity_id = #{activityId}
+    </update>
+
+    <delete id="deleteStudyActivityById" parameterType="Long">
+        delete from study_activity where activity_id = #{activityId}
+    </delete>
+
+    <delete id="deleteStudyActivityByIds" parameterType="Long">
+        delete from study_activity where activity_id in
+        <foreach item="activityId" collection="array" open="(" separator="," close=")">
+            #{activityId}
+        </foreach>
+    </delete>
+
+    <select id="selectCategoryStats" resultType="java.util.Map">
+        select c.category_name as name, count(a.activity_id) as value
+        from study_activity_category c
+        left join study_activity a on a.category_id = c.category_id
+        group by c.category_id, c.category_name
+    </select>
+
+</mapper>

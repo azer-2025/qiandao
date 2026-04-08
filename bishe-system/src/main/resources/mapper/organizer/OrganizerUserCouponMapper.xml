@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.organizer.mapper.OrganizerUserCouponMapper">
+
+    <resultMap type="OrganizerUserCoupon" id="OrganizerUserCouponResult">
+        <result property="userCouponId" column="user_coupon_id" />
+        <result property="couponId" column="coupon_id" />
+        <result property="userId" column="user_id" />
+        <result property="couponName" column="coupon_name" />
+        <result property="status" column="status" />
+        <result property="receiveTime" column="receive_time" />
+        <result property="useTime" column="use_time" />
+        <result property="orderId" column="order_id" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectOrganizerUserCouponVo">
+        select uc.user_coupon_id, uc.coupon_id, uc.user_id, c.coupon_name, uc.status,
+               uc.receive_time, uc.use_time, uc.order_id, uc.create_by, uc.create_time, uc.remark
+        from organizer_user_coupon uc
+        left join organizer_coupon c on c.coupon_id = uc.coupon_id
+    </sql>
+
+    <select id="selectOrganizerUserCouponById" parameterType="Long" resultMap="OrganizerUserCouponResult">
+        <include refid="selectOrganizerUserCouponVo" />
+        where uc.user_coupon_id = #{userCouponId}
+    </select>
+
+    <select id="selectOrganizerUserCouponList" parameterType="OrganizerUserCoupon" resultMap="OrganizerUserCouponResult">
+        <include refid="selectOrganizerUserCouponVo" />
+        <where>
+            <if test="userId != null">and uc.user_id = #{userId}</if>
+            <if test="couponId != null">and uc.coupon_id = #{couponId}</if>
+            <if test="status != null and status != ''">and uc.status = #{status}</if>
+        </where>
+        order by uc.create_time desc
+    </select>
+
+    <select id="selectOrganizerUserCouponByUserAndCoupon" resultMap="OrganizerUserCouponResult">
+        <include refid="selectOrganizerUserCouponVo" />
+        where uc.user_id = #{param1} and uc.coupon_id = #{param2}
+    </select>
+
+    <insert id="insertOrganizerUserCoupon" parameterType="OrganizerUserCoupon">
+        insert into organizer_user_coupon (
+            coupon_id, user_id, status, receive_time, use_time, order_id, create_by, create_time, remark
+        ) values (
+            #{couponId}, #{userId}, #{status}, #{receiveTime}, #{useTime}, #{orderId}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateOrganizerUserCoupon" parameterType="OrganizerUserCoupon">
+        update organizer_user_coupon
+        <set>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="useTime != null">use_time = #{useTime},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+        </set>
+        where user_coupon_id = #{userCouponId}
+    </update>
+
+    <delete id="deleteOrganizerUserCouponById" parameterType="Long">
+        delete from organizer_user_coupon where user_coupon_id = #{userCouponId}
+    </delete>
+
+</mapper>

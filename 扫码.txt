@@ -1,0 +1,19 @@
+cmd 运行 
+netsh advfirewall firewall add rule name="bishe-vite-5173" dir=in action=allow protocol=TCP localport=5173
+netsh advfirewall firewall add rule name="bishe-backend-8080" dir=in action=allow protocol=TCP localport=8080
+
+1. 启动后端（8080）
+2. 启动前端：在 bishe-front 执行 npm run dev
+3. 另开一个终端执行：npm run tunnel
+4. 手机直接打开这个 https 地址（不是局域网 IP）
+
+
+这是手机签到 
+
+
+然后可以直接电脑签到如果手机签到打不开页面的话
+
+点击相机扫码
+把旁边的二维码放入框内
+可以扫码
+

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.study.mapper.StudyActivityCategoryMapper">
+
+    <resultMap type="StudyActivityCategory" id="StudyActivityCategoryResult">
+        <result property="categoryId" column="category_id" />
+        <result property="categoryName" column="category_name" />
+        <result property="sort" column="sort" />
+        <result property="status" column="status" />
+        <result property="pointWeight" column="point_weight" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectStudyActivityCategoryVo">
+        select category_id, category_name, sort, status, point_weight, create_by, create_time, update_by, update_time, remark
+        from study_activity_category
+    </sql>
+
+    <select id="selectStudyActivityCategoryById" parameterType="Long" resultMap="StudyActivityCategoryResult">
+        <include refid="selectStudyActivityCategoryVo" />
+        where category_id = #{categoryId}
+    </select>
+
+    <select id="selectStudyActivityCategoryList" parameterType="StudyActivityCategory" resultMap="StudyActivityCategoryResult">
+        <include refid="selectStudyActivityCategoryVo" />
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                and category_name like concat('%', #{categoryName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by sort asc, category_id desc
+    </select>
+
+    <insert id="insertStudyActivityCategory" parameterType="StudyActivityCategory">
+        insert into study_activity_category(
+            <if test="categoryName != null and categoryName != ''">category_name,</if>
+            <if test="sort != null">sort,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="pointWeight != null">point_weight,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        ) values (
+            <if test="categoryName != null and categoryName != ''">#{categoryName},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="pointWeight != null">#{pointWeight},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateStudyActivityCategory" parameterType="StudyActivityCategory">
+        update study_activity_category
+        <set>
+            <if test="categoryName != null and categoryName != ''">category_name = #{categoryName},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="pointWeight != null">point_weight = #{pointWeight},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where category_id = #{categoryId}
+    </update>
+
+    <delete id="deleteStudyActivityCategoryById" parameterType="Long">
+        delete from study_activity_category where category_id = #{categoryId}
+    </delete>
+
+    <delete id="deleteStudyActivityCategoryByIds" parameterType="Long">
+        delete from study_activity_category where category_id in
+        <foreach item="categoryId" collection="array" open="(" separator="," close=")">
+            #{categoryId}
+        </foreach>
+    </delete>
+
+</mapper>

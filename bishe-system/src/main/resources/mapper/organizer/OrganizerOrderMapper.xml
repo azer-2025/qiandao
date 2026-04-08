@@ -1,0 +1,158 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.organizer.mapper.OrganizerOrderMapper">
+
+    <resultMap type="OrganizerOrder" id="OrganizerOrderResult">
+        <result property="orderId" column="order_id" />
+        <result property="orderNo" column="order_no" />
+        <result property="userId" column="user_id" />
+        <result property="userName" column="user_name" />
+        <result property="workerId" column="worker_id" />
+        <result property="workerName" column="worker_name" />
+        <result property="serviceId" column="service_id" />
+        <result property="serviceName" column="service_name" />
+        <result property="servicePrice" column="service_price" />
+        <result property="serviceAmount" column="service_amount" />
+        <result property="discountAmount" column="discount_amount" />
+        <result property="userCouponId" column="user_coupon_id" />
+        <result property="payAmount" column="pay_amount" />
+        <result property="payStatus" column="pay_status" />
+        <result property="orderStatus" column="order_status" />
+        <result property="addressId" column="address_id" />
+        <result property="contactName" column="contact_name" />
+        <result property="contactPhone" column="contact_phone" />
+        <result property="serviceTime" column="service_time" />
+        <result property="serviceAddress" column="service_address" />
+        <result property="remark" column="remark" />
+        <result property="cancelReason" column="cancel_reason" />
+        <result property="evaluateScore" column="evaluate_score" />
+        <result property="evaluateContent" column="evaluate_content" />
+        <result property="evaluateTime" column="evaluate_time" />
+        <result property="remarkAdmin" column="remark_admin" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectOrganizerOrderVo">
+        select o.order_id, o.order_no, o.user_id, u.user_name, o.worker_id, w.real_name as worker_name,
+               o.service_id, o.service_name, o.service_price, o.service_amount, o.discount_amount, o.user_coupon_id, o.pay_amount,
+               o.pay_status, o.order_status, o.address_id, o.contact_name, o.contact_phone, o.service_time,
+               o.service_address, o.remark, o.cancel_reason, o.evaluate_score, o.evaluate_content, o.evaluate_time,
+               o.remark_admin, o.create_by, o.create_time, o.update_by, o.update_time
+        from organizer_order o
+        left join sys_user u on u.user_id = o.user_id
+        left join organizer_worker w on w.worker_id = o.worker_id
+    </sql>
+
+    <select id="selectOrganizerOrderById" parameterType="Long" resultMap="OrganizerOrderResult">
+        <include refid="selectOrganizerOrderVo" />
+        where o.order_id = #{orderId}
+    </select>
+
+    <select id="selectOrganizerOrderByOrderNo" parameterType="String" resultMap="OrganizerOrderResult">
+        <include refid="selectOrganizerOrderVo" />
+        where o.order_no = #{orderNo}
+    </select>
+
+    <select id="selectOrganizerOrderList" parameterType="OrganizerOrder" resultMap="OrganizerOrderResult">
+        <include refid="selectOrganizerOrderVo" />
+        <where>
+            <if test="orderNo != null and orderNo != ''">and o.order_no = #{orderNo}</if>
+            <if test="userId != null">and o.user_id = #{userId}</if>
+            <if test="workerId != null">and o.worker_id = #{workerId}</if>
+            <if test="orderStatus != null and orderStatus != ''">and o.order_status = #{orderStatus}</if>
+            <if test="payStatus != null and payStatus != ''">and o.pay_status = #{payStatus}</if>
+            <if test="serviceName != null and serviceName != ''">and o.service_name like concat('%', #{serviceName}, '%')</if>
+        </where>
+        order by o.create_time desc
+    </select>
+
+    <select id="selectOrganizerOrderListForApp" parameterType="OrganizerOrder" resultMap="OrganizerOrderResult">
+        <include refid="selectOrganizerOrderVo" />
+        <where>
+            <if test="userId != null">and o.user_id = #{userId}</if>
+            <if test="workerId != null">and o.worker_id = #{workerId}</if>
+            <if test="orderStatus != null and orderStatus != ''">and o.order_status = #{orderStatus}</if>
+            <if test="payStatus != null and payStatus != ''">and o.pay_status = #{payStatus}</if>
+        </where>
+        order by o.create_time desc
+    </select>
+
+    <select id="selectOrganizerOpenOrderList" resultMap="OrganizerOrderResult">
+        <include refid="selectOrganizerOrderVo" />
+        where o.order_status = '0' and o.worker_id is null
+        order by o.create_time desc
+    </select>
+
+    <insert id="insertOrganizerOrder" parameterType="OrganizerOrder">
+        insert into organizer_order (
+            order_no, user_id, worker_id, service_id, service_name, service_price, service_amount, discount_amount, user_coupon_id,
+            pay_amount, pay_status, order_status, address_id, contact_name, contact_phone, service_time, service_address,
+            remark, cancel_reason, evaluate_score, evaluate_content, evaluate_time, create_by, create_time, remark_admin
+        ) values (
+            #{orderNo}, #{userId}, #{workerId}, #{serviceId}, #{serviceName}, #{servicePrice}, #{serviceAmount}, #{discountAmount}, #{userCouponId},
+            #{payAmount}, #{payStatus}, #{orderStatus}, #{addressId}, #{contactName}, #{contactPhone}, #{serviceTime}, #{serviceAddress},
+            #{remark}, #{cancelReason}, #{evaluateScore}, #{evaluateContent}, #{evaluateTime}, #{createBy}, sysdate(), #{remarkAdmin}
+        )
+    </insert>
+
+    <update id="updateOrganizerOrder" parameterType="OrganizerOrder">
+        update organizer_order
+        <set>
+            <if test="workerId != null">worker_id = #{workerId},</if>
+            <if test="serviceName != null">service_name = #{serviceName},</if>
+            <if test="servicePrice != null">service_price = #{servicePrice},</if>
+            <if test="serviceAmount != null">service_amount = #{serviceAmount},</if>
+            <if test="discountAmount != null">discount_amount = #{discountAmount},</if>
+            <if test="userCouponId != null">user_coupon_id = #{userCouponId},</if>
+            <if test="payAmount != null">pay_amount = #{payAmount},</if>
+            <if test="payStatus != null and payStatus != ''">pay_status = #{payStatus},</if>
+            <if test="orderStatus != null and orderStatus != ''">order_status = #{orderStatus},</if>
+            <if test="addressId != null">address_id = #{addressId},</if>
+            <if test="contactName != null">contact_name = #{contactName},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="serviceTime != null">service_time = #{serviceTime},</if>
+            <if test="serviceAddress != null">service_address = #{serviceAddress},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="evaluateScore != null">evaluate_score = #{evaluateScore},</if>
+            <if test="evaluateContent != null">evaluate_content = #{evaluateContent},</if>
+            <if test="evaluateTime != null">evaluate_time = #{evaluateTime},</if>
+            <if test="remarkAdmin != null">remark_admin = #{remarkAdmin},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <update id="updateOrganizerOrderStatus" parameterType="OrganizerOrder">
+        update organizer_order
+        <set>
+            <if test="payStatus != null and payStatus != ''">pay_status = #{payStatus},</if>
+            <if test="orderStatus != null and orderStatus != ''">order_status = #{orderStatus},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="evaluateScore != null">evaluate_score = #{evaluateScore},</if>
+            <if test="evaluateContent != null">evaluate_content = #{evaluateContent},</if>
+            <if test="evaluateTime != null">evaluate_time = #{evaluateTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="deleteOrganizerOrderById" parameterType="Long">
+        delete from organizer_order where order_id = #{orderId}
+    </delete>
+
+    <delete id="deleteOrganizerOrderByIds" parameterType="Long">
+        delete from organizer_order where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+</mapper>

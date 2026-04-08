@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.organizer.mapper.OrganizerServiceItemMapper">
+
+    <resultMap type="OrganizerServiceItem" id="OrganizerServiceItemResult">
+        <result property="serviceId" column="service_id" />
+        <result property="categoryId" column="category_id" />
+        <result property="categoryName" column="category_name" />
+        <result property="serviceName" column="service_name" />
+        <result property="serviceCover" column="service_cover" />
+        <result property="serviceDesc" column="service_desc" />
+        <result property="price" column="price" />
+        <result property="unit" column="unit" />
+        <result property="duration" column="duration" />
+        <result property="status" column="status" />
+        <result property="orderNum" column="order_num" />
+        <result property="salesCount" column="sales_count" />
+        <result property="rating" column="rating" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectOrganizerServiceItemVo">
+        select i.service_id, i.category_id, c.category_name, i.service_name, i.service_cover, i.service_desc,
+               i.price, i.unit, i.duration, i.status, i.order_num, i.sales_count, i.rating,
+               i.create_by, i.create_time, i.update_by, i.update_time, i.remark
+        from organizer_service_item i
+        left join organizer_service_category c on c.category_id = i.category_id
+    </sql>
+
+    <select id="selectOrganizerServiceItemById" parameterType="Long" resultMap="OrganizerServiceItemResult">
+        <include refid="selectOrganizerServiceItemVo" />
+        where i.service_id = #{serviceId}
+    </select>
+
+    <select id="selectOrganizerServiceItemList" parameterType="OrganizerServiceItem" resultMap="OrganizerServiceItemResult">
+        <include refid="selectOrganizerServiceItemVo" />
+        <where>
+            <if test="categoryId != null">and i.category_id = #{categoryId}</if>
+            <if test="serviceName != null and serviceName != ''">and i.service_name like concat('%', #{serviceName}, '%')</if>
+            <if test="status != null and status != ''">and i.status = #{status}</if>
+        </where>
+        order by i.order_num asc, i.create_time desc
+    </select>
+
+    <select id="selectOrganizerServiceItemListForApp" parameterType="OrganizerServiceItem" resultMap="OrganizerServiceItemResult">
+        <include refid="selectOrganizerServiceItemVo" />
+        <where>
+            <choose>
+                <when test="status != null and status != ''">
+                    and i.status = #{status}
+                </when>
+                <otherwise>
+                    and i.status = '0'
+                </otherwise>
+            </choose>
+            <if test="categoryId != null">and i.category_id = #{categoryId}</if>
+            <if test="serviceName != null and serviceName != ''">and i.service_name like concat('%', #{serviceName}, '%')</if>
+        </where>
+        order by i.order_num asc, i.create_time desc
+    </select>
+
+    <insert id="insertOrganizerServiceItem" parameterType="OrganizerServiceItem">
+        insert into organizer_service_item (
+            category_id, service_name, service_cover, service_desc, price, unit, duration, status,
+            order_num, sales_count, rating, create_by, create_time, remark
+        ) values (
+            #{categoryId}, #{serviceName}, #{serviceCover}, #{serviceDesc}, #{price}, #{unit}, #{duration}, #{status},
+            #{orderNum}, #{salesCount}, #{rating}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateOrganizerServiceItem" parameterType="OrganizerServiceItem">
+        update organizer_service_item
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="serviceName != null and serviceName != ''">service_name = #{serviceName},</if>
+            <if test="serviceCover != null">service_cover = #{serviceCover},</if>
+            <if test="serviceDesc != null">service_desc = #{serviceDesc},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="unit != null and unit != ''">unit = #{unit},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="salesCount != null">sales_count = #{salesCount},</if>
+            <if test="rating != null">rating = #{rating},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where service_id = #{serviceId}
+    </update>
+
+    <delete id="deleteOrganizerServiceItemById" parameterType="Long">
+        delete from organizer_service_item where service_id = #{serviceId}
+    </delete>
+
+    <delete id="deleteOrganizerServiceItemByIds" parameterType="Long">
+        delete from organizer_service_item where service_id in
+        <foreach item="serviceId" collection="array" open="(" separator="," close=")">
+            #{serviceId}
+        </foreach>
+    </delete>
+
+</mapper>
